@@ -91,3 +91,11 @@ def test_model_follows_the_level_and_orders_quantiles(monkeypatch):
     h = {v: model.History(v, x) for v in model.START}
     for q in model.one_step(h, [], np.array([0.1, 0.5, 0.9]), 1).values():
         assert (np.diff(q) >= 0).all() and 0 <= q[1] < 20
+
+
+def test_adjustments_lower_covid_and_widen_flu():
+    levels, values = np.array([0.1, 0.5, 0.9]), np.array([0.0, 2.0, 5.0])
+    assert np.array_equal(model.adjust("rsv", 5, values, levels), values)
+    flu, near, far = model.adjust("flu", 5, values, levels), model.adjust("covid", 1, values, levels), model.adjust("covid", 5, values, levels)
+    assert np.isclose(flu[1], 2) and flu[2] > 5 and flu[0] == 0
+    assert far[0] == 0 and (far[1:] < near[1:]).all() and (near[1:] < values[1:]).all()

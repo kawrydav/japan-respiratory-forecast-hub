@@ -51,7 +51,9 @@ A forecast file is named `model-output/team-model/YYYY-MM-DD-team-model.csv` and
 
 `kawrydav-blend` uses boosted trees that learn how reports usually grow or fall, from all prefectures and the three diseases together. It takes into account recent growth, the national trend, the time of year and the days on which clinics are closed. Details are in [model-metadata/kawrydav-blend.yml](model-metadata/kawrydav-blend.yml).
 
-We tested it on past weeks it had not learned from. This is its average error (weighted interval score, prefectures, one to four weeks after the newest published week) compared with a simple forecast of "the same as now", also with ranges:
+At the end we make two adjustments, based on how the model missed in past weeks. COVID-19 forecasts are lowered by about 1% for the first week after the newest published one, up to 12% for the fifth, because COVID-19 has fallen by 40 to 46% a year since 2023 and the model expected too much. Flu ranges are made 20% wider. If COVID-19 stops falling, this correction will be wrong, so we will keep checking it.
+
+We tested it on past weeks it had not learned from. This is its average error (weighted interval score, prefectures, one to four weeks after the newest published week) compared with a simple forecast of "the same as now", also with ranges. The table is from before the two adjustments:
 
 | | Sep 2024 – Aug 2025 | Sep 2025 – Aug 2026 | Sep – Dec 2026 |
 |---|---|---|---|
@@ -59,7 +61,9 @@ We tested it on past weeks it had not learned from. This is its average error (w
 | COVID-19 | -26% | -37% | -10% |
 | RSV | -26% | -19% | -8% |
 
-We chose the model with the help of these same periods, so real forecasts will probably do somewhat worse. Its ranges are also a little too narrow: the 80% ranges contained 66% to 82% of the numbers.
+We chose the model with the help of these same periods, so real forecasts will probably do somewhat worse. Its ranges are also a little too narrow: the 80% ranges contained 66% to 82% of the numbers before the adjustments.
+
+**Changes:** the first forecast (reference date 2027-01-03) was made on December 28, 2026 and replaced the same day, before its deadline and before any new numbers were published, to include the two adjustments. The earlier version is in the git history.
 
 ### Run it yourself
 
@@ -129,7 +133,9 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 
 `kawrydav-blend` は、報告数がふだんどのように増減するかを、全都道府県と3つの疾患のデータからまとめて学習する決定木のモデルです。最近の増減、全国の動き、季節、医療機関の休診日を考慮します。詳しくは [model-metadata/kawrydav-blend.yml](model-metadata/kawrydav-blend.yml) をご覧ください(英語)。
 
-学習に使っていない過去の週で試しました。次の表は、「今と同じ」とする単純な予測(幅付き)と比べた平均誤差です(重み付き区間スコア、都道府県、公表された最新の週の1から4週間後)。
+最後に、過去の予測の外れ方に基づいて2つの調整をします。COVID-19は2023年以降、毎年40~46%減っており、モデルの予測は高すぎる傾向がありました。そのため、COVID-19の予測を、公表された最新の週の1週間後で約1%、5週間後で約12%下げます。また、インフルエンザの予測の幅を20%広げます。COVID-19の減少が止まればこの調整は合わなくなるため、今後も確認を続けます。
+
+学習に使っていない過去の週で試しました。次の表は、「今と同じ」とする単純な予測(幅付き)と比べた平均誤差です(重み付き区間スコア、都道府県、公表された最新の週の1から4週間後)。表は2つの調整を加える前の結果です。
 
 | | 2024年9月~2025年8月 | 2025年9月~2026年8月 | 2026年9月~12月 |
 |---|---|---|---|
@@ -137,7 +143,9 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 | COVID-19 | -26% | -37% | -10% |
 | RSウイルス感染症 | -26% | -19% | -8% |
 
-モデルを選ぶ際にも同じ期間を使ったため、実際の予測の成績はこれよりいくらか悪くなると思われます。また、予測の幅はやや狭すぎます。80%の幅に入った数値は66%から82%でした。
+モデルを選ぶ際にも同じ期間を使ったため、実際の予測の成績はこれよりいくらか悪くなると思われます。また、予測の幅はやや狭すぎます。調整前の80%の幅に入った数値は66%から82%でした。
+
+**変更の記録:** 最初の予測(基準日2027-01-03)は2026年12月28日に作成し、2つの調整を加えるため、同じ日に差し替えました。締め切り前で、新しい数値もまだ公表されていませんでした。以前の版はgitの履歴にあります。
 
 ### 自分で実行する
 

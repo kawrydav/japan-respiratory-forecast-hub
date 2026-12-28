@@ -3,6 +3,7 @@
 Three quarters: LightGBM quantile trees, one model per quantile. One quarter: LightGBM regression trees with a small correction per place, and a range
 from their misses in seasons they did not learn from. One model per number of weeks ahead (1 to 5), for the three viruses together.
 Flu also learns from the share of positive tests in US regions and European countries (abroad-flu.csv), which are never forecast.
+At the end two adjustments measured on past misses: COVID-19 is lowered a little and the flu ranges are widened (adjust).
 """
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -22,6 +23,11 @@ SETTINGS = dict(objective="regression", learning_rate=0.06, num_leaves=15, min_d
 ROUNDS, PENALTY, GROUPS, MIN_WEEKS, MIN_ABROAD = 120, 300.0, 3, 30, 70
 START = {"flu": "2013-01-05", "covid": "2023-05-13", "rsv": "2013-01-05"}   # COVID-19: since it is reported by sentinel clinics
 PANDEMIC = {"flu": ("2020-03-14", "2022-10-01"), "rsv": ("2020-03-14", "2021-02-27")}   # hardly any reports: not learned from
+
+# COVID-19 per clinic has fallen by 40 to 46% a year since 2023, and in tests the forecasts ran too high, more so further ahead. Half of that is
+# taken off: about 1, 4, 7, 9 and 12% for 1 to 5 weeks ahead. To be measured again as weeks come in.
+COVID_LOWER, COVID_LOWER_PER_WEEK = 0.071, 0.029   # log(factor) three weeks ahead, and its change per week
+FLU_WIDER = 1.2   # distance of the flu quantiles from the middle, on the log scale
 
 
 def closed(day):
@@ -132,8 +138,20 @@ def apply(fitted, histories, levels):
     return out
 
 
+def adjust(virus, step, values, levels):
+    """The last step, on finished quantiles."""
+    if virus == "covid":
+        return values * np.exp(-COVID_LOWER - COVID_LOWER_PER_WEEK * (step - 3))
+    if virus == "flu":
+        q = np.log1p(values)
+        middle = np.interp(0.5, levels, q)
+        return np.maximum(np.expm1(middle + FLU_WIDER * (q - middle)), 0)
+    return values
+
+
 def one_step(histories, others, levels, step):
-    return apply(fit(histories, others, levels, step), histories, levels)
+    made = apply(fit(histories, others, levels, step), histories, levels)
+    return {(virus, place): adjust(virus, step, values, levels) for (virus, place), values in made.items()}
 
 
 def forecast(tables, levels, workers=4):
