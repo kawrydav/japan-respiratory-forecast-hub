@@ -1,0 +1,45 @@
+name: Check forecasts sent by others
+
+# Merges good forecast files by itself (rules: japanhub/pulls.py). It has write access and also runs for pull requests from forks, so it must
+# never check out or run anything from the pull request: only the main branch is checked out.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:   # a new round may have opened: look again at what is waiting
+    workflows: ["Weekly forecast"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pull-requests-${{ github.event.pull_request.number || 'all' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Is anything open?
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "count=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1 --json number --jq length)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        if: steps.open.outputs.count != '0'
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: steps.open.outputs.count != '0'
+        with:
+          python-version: "3.12"
+      - if: steps.open.outputs.count != '0'
+        run: pip install -e .
+      - if: steps.open.outputs.count != '0'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python -m japanhub pulls $NUMBER

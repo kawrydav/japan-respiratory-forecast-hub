@@ -12,6 +12,8 @@ from .data import LOCATIONS, TARGETS
 from .rounds import ROOT, past, reference
 
 MODEL = "kawrydav-blend"
+LARGEST = 1000   # reports per clinic in a week; the most ever seen in a prefecture is far lower
+DESIGNATED = 2   # models per team in the ensemble, as in the CDC FluSight hub
 COLUMNS = ["reference_date", "target", "horizon", "target_end_date", "location", "output_type", "output_type_id", "value"]
 LEVELS = [0.01, 0.025, *[round(0.05 * k, 2) for k in range(1, 20)], 0.975, 0.99]
 
@@ -39,6 +41,8 @@ def check_file(file):
     t = pd.read_csv(file, dtype=str, keep_default_na=False)
     if sorted(t.columns) != sorted(COLUMNS):
         return [f"the columns must be {', '.join(COLUMNS)}"]
+    if t.empty:
+        return ["there are no forecasts in it"]
     if not (ROOT / "model-metadata" / f"{name[2]}.yml").exists():
         bad.append(f"model-metadata/{name[2]}.yml is missing")
     task = json.loads((ROOT / "hub-config" / "tasks.json").read_text(encoding="utf8"))["rounds"][0]["model_tasks"][0]
@@ -54,8 +58,8 @@ def check_file(file):
     if not (pd.to_datetime(t.target_end_date) == pd.to_datetime(t.reference_date) + pd.to_timedelta(7 * t.horizon.astype(int), unit="D")).all():
         bad.append("target_end_date must be reference_date plus 7 days per horizon")
     t["level"], t["number"] = pd.to_numeric(t.output_type_id, errors="coerce"), pd.to_numeric(t.value, errors="coerce")
-    if not (np.isfinite(t.number) & (t.number >= 0)).all():
-        bad.append("every value must be a number, zero or more")
+    if not (np.isfinite(t.number) & (t.number >= 0) & (t.number <= LARGEST)).all():
+        bad.append(f"every value must be a number from 0 to {LARGEST}")
     for key, g in t.sort_values("level").groupby(["target", "location", "horizon"]):
         if len(g) != len(LEVELS) or not np.allclose(g.level, LEVELS):
             bad.append(f"{' | '.join(key)}: needs each of the {len(LEVELS)} quantiles once")
@@ -66,12 +70,18 @@ def check_file(file):
 
 def check_all():
     """{file: [problems]} for everything in the hub."""
+    designated = {}
     out, schema = {}, json.loads((ROOT / "hub-config" / "model-metadata-schema.json").read_text(encoding="utf8"))
     for f in sorted((ROOT / "model-metadata").glob("*.yml")):
         meta = yaml.safe_load(f.read_text(encoding="utf8"))
         out[f.name] = [e.message[:300] for e in jsonschema.Draft202012Validator(schema).iter_errors(meta)]
         if not out[f.name] and f"{meta['team_abbr']}-{meta['model_abbr']}" != f.stem:
             out[f.name] = ["the name must be team_abbr-model_abbr.yml"]
+        if not out[f.name] and meta["designated_model"]:
+            mine = designated.setdefault(meta["team_abbr"], [])
+            mine.append(f.stem)
+            if len(mine) > DESIGNATED:
+                out[f.name] = [f"at most {DESIGNATED} models per team can be designated for the ensemble, and {', '.join(mine[:-1])} already are"]
     for f in sorted(p for p in (ROOT / "model-output").glob("*/*") if p.suffix != ".md"):
         out[f.name] = check_file(f)
     return out

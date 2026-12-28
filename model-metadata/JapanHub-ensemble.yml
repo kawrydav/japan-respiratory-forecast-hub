@@ -1,0 +1,21 @@
+team_name: "Japan Respiratory Forecast Hub"
+team_abbr: "JapanHub"
+model_name: "Median of the designated models"
+model_abbr: "ensemble"
+model_version: "1.0"
+model_contributors: [
+  {
+    "name": "David Kawrykow",
+    "affiliation": "Independent",
+    "email": "kawrydav@gmail.com"
+  }
+]
+website_url: "https://github.com/kawrydav/japan-respiratory-forecast-hub"
+repo_url: "https://github.com/kawrydav/japan-respiratory-forecast-hub"
+license: "CC-BY-4.0"
+designated_model: false
+data_inputs: "The forecasts sent to this hub."
+methods: "Median, quantile by quantile, of the designated models' forecasts, wherever at least two teams forecast the same number."
+methods_long: "For every disease, place, week and quantile, the median of the values forecast by the designated models of the round, all with the same weight (with two models: their average). At most two models per team are designated. Numbers forecast by fewer than two teams are left out. Uncertainty and any spatial correlation come from the models included. Made once per round, after the deadline, by japanhub/ensemble.py."
+ensemble_of_models: true
+ensemble_of_hub_models: true

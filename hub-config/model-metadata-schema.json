@@ -83,6 +83,13 @@
       "description": "Team-specified indicator for whether the model should be eligible for inclusion in a Hub ensemble and public visualization. A team may designate up to two models.",
       "type": "boolean"
     },
+    "designated_github_users": {
+      "description": "GitHub users whose forecast files for this model are checked and merged automatically",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "citation": {
       "description": "One or more citations for this model",
       "type": "string",

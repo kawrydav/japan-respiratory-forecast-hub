@@ -1,4 +1,4 @@
-"""python -m japanhub check | weekly | download | validate"""
+"""python -m japanhub check | weekly | ensemble | score | pulls | download | validate"""
 import argparse
 import datetime as dt
 import os
@@ -12,6 +12,9 @@ def main():
     s = p.add_subparsers(dest="command", required=True)
     s.add_parser("check", help="is there new data to forecast from?")
     s.add_parser("weekly", help="make the forecast for newly published data")
+    s.add_parser("ensemble", help="combine the teams' forecasts of the round that has just closed")
+    s.add_parser("score", help="write the report on how good the forecasts were (reports/)")
+    s.add_parser("pulls", help="check open pull requests and merge good forecasts (runs on GitHub)").add_argument("number", nargs="?", type=int)
     s.add_parser("download", help="save the clinic reports to target-data/time-series.csv")
     s.add_parser("validate", help="check all forecast and metadata files")
     a = p.parse_args()
@@ -24,6 +27,18 @@ def main():
             print(f"{f}\n  " + "\n  ".join(b[:20]))
         print(f"{len(checked)} files checked, {len(problems)} with problems")
         sys.exit(bool(problems))
+
+    if a.command == "ensemble":
+        from . import ensemble
+        ensemble.run()
+        return
+    if a.command == "pulls":
+        from . import pulls
+        sys.exit(pulls.run(a.number))
+    if a.command == "score":
+        from . import data, scores
+        scores.run(data.time_series(data.load(rounds.last_week(), fill=False)))
+        return
 
     new = rounds.newest()
     if a.command == "download":

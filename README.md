@@ -39,13 +39,30 @@ JIHS normally publishes a week's numbers on the Tuesday nine days after that wee
 | `model-output/` | The forecasts, one file per model and round |
 | `model-metadata/` | A description of each model |
 | `hub-config/` | The rules in [hubverse](https://hubverse.io) format |
+| `reports/` | How good the forecasts were |
 | `target-data/` | How to download the published numbers |
 | `auxiliary-data/` | Locations, rounds, and past flu tests from abroad used for training |
 | `japanhub/` | The code of our model and of the weekly run |
 
 A forecast file is named `model-output/team-model/YYYY-MM-DD-team-model.csv` and has the same columns as in FluSight: `reference_date`, `target`, `horizon`, `target_end_date`, `location`, `output_type` (`quantile`), `output_type_id` (the same 23 quantiles) and `value`.
 
-**To take part:** open a pull request with your forecast file and a `model-metadata/team-model.yml`. You can send only some diseases, places or weeks. Check your files first with `python -m japanhub validate`.
+### Taking part
+
+1. **Register once:** open a pull request with a `model-metadata/team-model.yml` describing your model, for example based on [ours](model-metadata/kawrydav-blend.yml). List your GitHub user name under `designated_github_users`. A person looks at this.
+2. **Send forecasts:** open a pull request with only your forecast file. You can send only some diseases, places or weeks. It is checked automatically and, if all is well, merged within a few minutes. Otherwise a comment tells you what to fix. You can replace your forecast until the deadline.
+
+A forecast is merged automatically if it comes from a listed user, is for the open round, arrives before the deadline and passes the checks. To check a file yourself first, run `python -m japanhub validate`. Pull requests with code or other files are not accepted; for questions and ideas, please open an issue.
+
+### Ensemble
+
+As soon as at least two teams take part, the hub also publishes a combined forecast, `JapanHub-ensemble`: for each number, the median of the designated models, all with the same weight. In the US hubs, such a combination is usually among the best forecasts. It is made automatically around noon on the day after the deadline.
+
+- Each team can include up to two models, by setting `designated_model: true` in their descriptions. They should use clearly different methods. Others are published but not counted.
+- Numbers forecast by fewer than two teams are left out.
+
+### Scores
+
+When new numbers come out, a [weekly report](reports/README.md) shows how close the forecasts were. It uses the CDC FluSight hub's method: the weighted interval score, relative to a baseline. Only the prefectures are scored, not the total for Japan. The baseline, `JapanHub-baseline`, simply expects every number to stay the same, with a range based on past changes. It is calculated for the report and not stored here, because it contains the published numbers.
 
 ### Our model
 
@@ -71,6 +88,8 @@ We chose the model with the help of these same periods, so real forecasts will p
 pip install -e ".[dev]"
 python -m japanhub download    # save the published numbers to target-data/time-series.csv
 python -m japanhub weekly      # make a forecast if new numbers are out
+python -m japanhub ensemble    # combine the teams' forecasts, on the day after a deadline
+python -m japanhub score       # write the report on past forecasts
 python -m japanhub validate    # check all files
 ```
 
@@ -121,13 +140,30 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 | `model-output/` | 予測(モデルと回ごとに1ファイル) |
 | `model-metadata/` | 各モデルの説明 |
 | `hub-config/` | [hubverse](https://hubverse.io) 形式の規則 |
+| `reports/` | 予測の成績 |
 | `target-data/` | 公表された数値のダウンロード方法 |
 | `auxiliary-data/` | 地域、各回の日程、学習に使う海外の過去のインフルエンザ検査データ |
 | `japanhub/` | 私たちのモデルと毎週の実行のコード |
 
 予測ファイルの名前は `model-output/team-model/YYYY-MM-DD-team-model.csv` です。列はFluSightと同じで、`reference_date`、`target`、`horizon`、`target_end_date`、`location`、`output_type`(`quantile`)、`output_type_id`(同じ23個の分位点)、`value` です。
 
-**参加方法:** 予測ファイルと `model-metadata/team-model.yml` をプルリクエストで送ってください。一部の疾患、地域、週だけでもかまいません。送る前に `python -m japanhub validate` でファイルを確認できます。
+### 参加方法
+
+1. **初回のみ登録:** モデルの説明ファイル `model-metadata/team-model.yml` をプルリクエストで送ってください([私たちの例](model-metadata/kawrydav-blend.yml))。`designated_github_users` にGitHubのユーザー名を記入してください。登録は管理者が確認します。
+2. **予測の提出:** 予測ファイルだけのプルリクエストを送ってください。一部の疾患、地域、週だけでもかまいません。自動で確認し、問題がなければ数分以内にマージします。問題があれば、修正点をコメントでお知らせします。締め切りまでは差し替えることができます。
+
+登録済みのユーザーが、受付中の回の予測を締め切り前に送り、確認で問題がなければ、自動でマージします。送る前に `python -m japanhub validate` でご自身でも確認できます。コードやその他のファイルのプルリクエストは受け付けていません。質問や提案はIssueでお知らせください。
+
+### アンサンブル予測
+
+2チーム以上が参加した回からは、各チームの予測をまとめた `JapanHub-ensemble` も公開します。それぞれの値について、対象となるモデルをすべて同じ重みで扱い、その中央値をとります。米国のハブでは、このようにまとめた予測がたいてい上位に入ります。締め切り翌日の正午ごろに自動で作成します。
+
+- 各チームが含められるモデルは2つまでです。モデルの説明ファイルで `designated_model: true` としてください。2つの場合は、手法がはっきり異なるものにしてください。そのほかのモデルも公開しますが、アンサンブルには含めません。
+- 予測したチームが2つ未満の値は含めません。
+
+### 成績
+
+新しい数値が公表されると、予測がどのくらい当たったかを[毎週の報告](reports/README.md)で公開します。米国CDCのFluSightハブと同じ方法で、重み付き区間スコアをベースラインと比べます。評価の対象は都道府県で、全国の値は含みません。ベースライン `JapanHub-baseline` は、値が今のまま変わらないとする単純な予測で、過去の変動に基づく幅を付けています。公表された数値を含むため、報告のためだけに計算し、ここには保存していません。
 
 ### 私たちのモデル
 
@@ -153,6 +189,8 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 pip install -e ".[dev]"
 python -m japanhub download    # 公表された数値を target-data/time-series.csv に保存
 python -m japanhub weekly      # 新しい数値が公表されていれば予測を作成
+python -m japanhub ensemble    # 締め切りの翌日に、各チームの予測をまとめる
+python -m japanhub score       # 過去の予測の成績をまとめる
 python -m japanhub validate    # すべてのファイルを確認
 ```
 

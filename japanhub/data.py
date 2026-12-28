@@ -112,8 +112,8 @@ def old_address(year, week, name):
     return f"{SITE}niid/images/idwr/sokuho/idwr-{year}/{year}{week:02d}/{year}-{week:02d}-{name}.csv"
 
 
-def load(sunday):
-    """{virus: reports per clinic, weeks x places} up to the week ending on this Sunday."""
+def load(sunday, fill=True):
+    """{virus: reports per clinic, weeks x places} up to the week ending on this Sunday. fill: a missing number is replaced by the one before."""
     this_year, _, _ = sunday.isocalendar()
     old = [(y, w) for y in range(2013, 2018) for w in range(1, weeks_in(y) + 1)]
     with ThreadPoolExecutor(3) as pool:
@@ -132,9 +132,9 @@ def load(sunday):
         rate = rate[rate.first_valid_index():]
         if rate.index[-1] != last or rate.iloc[-1].isna().sum() > 5 or np.isnan(rate[NATION].iloc[-1]):
             raise ValueError(f"{v}: the week ending {sunday} is missing or incomplete")
-        for place in rate.columns[rate.iloc[-1].isna()]:
+        for place in rate.columns[rate.iloc[-1].isna()] if fill else ():
             print(f"CHECK: {v} {place} has no number for the newest week; the week before is used")
-        tables[v] = rate.ffill(limit=2)
+        tables[v] = rate.ffill(limit=2) if fill else rate
     return tables
 
 

@@ -1,0 +1,35 @@
+name: Ensemble
+
+on:
+  schedule:   # UTC. Every day shortly after noon in Japan; it only does something on the days after a deadline.
+    - cron: "11 3 * * *"
+  workflow_dispatch:   # the "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly
+
+jobs:
+  ensemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m japanhub ensemble
+      - name: Save it
+        run: |
+          git add model-output
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ensemble made $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') Japan time"
+          git pull --rebase origin main
+          git push origin HEAD:main
