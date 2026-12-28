@@ -1,0 +1,157 @@
+# Japan Respiratory Forecast Hub / 日本の呼吸器感染症予測ハブ
+
+[English](#english) | [日本語](#日本語)
+
+## English
+
+Weekly forecasts of influenza, COVID-19 and RSV in Japan and its 47 prefectures, up to three weeks ahead, with a range for each number. Every forecast is saved here before the numbers it predicts are published, so anyone can check later how good it was.
+
+We found the format of the [CDC FluSight forecast hub](https://github.com/cdcepi/FluSight-forecast-hub) in the United States very useful for comparing different approaches and for testing our own, so we use the same layout here. Forecasts from other models are welcome.
+
+This is a personal project. It is not connected to or endorsed by the Japan Institute for Health Security (JIHS), the CDC or any government. The forecasts are experimental and are not medical advice.
+
+### What is forecast
+
+New patients per sentinel clinic in a week (Monday to Sunday), as published by JIHS.
+
+| `target` | Disease |
+|---|---|
+| `wk inc flu clinic rate` | Influenza |
+| `wk inc covid clinic rate` | COVID-19 |
+| `wk inc rsv clinic rate` | RSV |
+
+`location` is `JP` for Japan or the prefecture's two-digit code, `01` (Hokkaido) to `47` (Okinawa): see [auxiliary-data/locations.csv](auxiliary-data/locations.csv).
+
+### When
+
+JIHS normally publishes a week's numbers on the Tuesday nine days after that week ends, at about 10:30 AM Japan time. Around holidays this can be earlier or later.
+
+- **Deadline:** 11 PM Japan time on the next weekday (Monday to Friday) after the numbers are published, so normally Wednesday.
+- **`reference_date`:** the Sunday two weeks after the end of the newest published week. Normally this is the Sunday of the week in which the forecast is made.
+- **`horizon`:** -1 to 3 weeks from the reference date. Week -1 has already ended but is not published yet.
+
+[auxiliary-data/rounds.csv](auxiliary-data/rounds.csv) lists every round with its publication date and deadline.
+
+### Files
+
+| Folder | Contents |
+|---|---|
+| `model-output/` | The forecasts, one file per model and round |
+| `model-metadata/` | A description of each model |
+| `hub-config/` | The rules in [hubverse](https://hubverse.io) format |
+| `target-data/` | How to download the published numbers |
+| `auxiliary-data/` | Locations, rounds, and past flu tests from abroad used for training |
+| `japanhub/` | The code of our model and of the weekly run |
+
+A forecast file is named `model-output/team-model/YYYY-MM-DD-team-model.csv` and has the same columns as in FluSight: `reference_date`, `target`, `horizon`, `target_end_date`, `location`, `output_type` (`quantile`), `output_type_id` (the same 23 quantiles) and `value`.
+
+**To take part:** open a pull request with your forecast file and a `model-metadata/team-model.yml`. You can send only some diseases, places or weeks. Check your files first with `python -m japanhub validate`.
+
+### Our model
+
+`kawrydav-blend` uses boosted trees that learn how reports usually grow or fall, from all prefectures and the three diseases together. It takes into account recent growth, the national trend, the time of year and the days on which clinics are closed. Details are in [model-metadata/kawrydav-blend.yml](model-metadata/kawrydav-blend.yml).
+
+We tested it on past weeks it had not learned from. This is its average error (weighted interval score, prefectures, one to four weeks after the newest published week) compared with a simple forecast of "the same as now", also with ranges:
+
+| | Sep 2024 – Aug 2025 | Sep 2025 – Aug 2026 | Sep – Dec 2026 |
+|---|---|---|---|
+| Influenza (September to May) | -35% | -42% | -15% |
+| COVID-19 | -26% | -37% | -10% |
+| RSV | -26% | -19% | -8% |
+
+We chose the model with the help of these same periods, so real forecasts will probably do somewhat worse. Its ranges are also a little too narrow: the 80% ranges contained 66% to 82% of the numbers.
+
+### Run it yourself
+
+```
+pip install -e ".[dev]"
+python -m japanhub download    # save the published numbers to target-data/time-series.csv
+python -m japanhub weekly      # make a forecast if new numbers are out
+python -m japanhub validate    # check all files
+```
+
+### Sources and licenses
+
+- **Reports per clinic:** Japan Institute for Health Security, [Infectious Diseases Weekly Report, provisional data](https://id-info.jihs.go.jp/surveillance/idwr/provisional/). The forecasts are our own work, made by processing these data. The data are not stored here, because the [terms of use](https://id-info.jihs.go.jp/usage-contract.html) are not fully clear to us on sharing modified copies.
+- **Past flu tests abroad** (`auxiliary-data/abroad-flu.csv`, percent positive): US regions from the CDC (FluView, public domain). European countries: dataset provided by ECDC based on data provided by public health authorities, scientific institutes or health care providers in the relevant reporting countries and/or by WHO ([source](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data)). We left out weeks with under 20 tests and countries with under 100 weeks.
+- **Our forecasts:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Code:** GPL-3.0-or-later. `hub-config/model-metadata-schema.json` is adapted from the CDC FluSight hub (MIT license).
+
+Contact: David Kawrykow, kawrydav@gmail.com
+
+---
+
+## 日本語
+
+日本全国と47都道府県のインフルエンザ、新型コロナウイルス感染症(COVID-19)、RSウイルス感染症について、最大3週間先までの予測を毎週公開します。それぞれの値に予測の幅も付けます。予測は実際の数値が公表される前にここに保存するので、どのくらい当たったかを後から誰でも確認できます。
+
+米国CDCの [FluSight予測ハブ](https://github.com/cdcepi/FluSight-forecast-hub) の形式は、さまざまな手法を比較し、私たち自身の手法を試すうえでとても役に立ちました。そのため、ここでも同じ構成を使っています。ほかのモデルによる予測の参加も歓迎します。
+
+これは個人のプロジェクトです。国立健康危機管理研究機構(JIHS)、CDC、各国政府とは関係がなく、承認も受けていません。予測は試験的なもので、医学的な助言ではありません。
+
+### 予測するもの
+
+JIHSが公表する、1週間(月曜日から日曜日)の定点当たり報告数です。
+
+| `target` | 疾患 |
+|---|---|
+| `wk inc flu clinic rate` | インフルエンザ |
+| `wk inc covid clinic rate` | COVID-19 |
+| `wk inc rsv clinic rate` | RSウイルス感染症 |
+
+`location` は、全国が `JP`、都道府県が2桁のコード `01`(北海道)から `47`(沖縄県)です。[auxiliary-data/locations.csv](auxiliary-data/locations.csv) をご覧ください。
+
+### 予定
+
+JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろにその週の数値を公表します。祝日の前後は早まったり遅れたりします。
+
+- **締め切り:** 数値が公表された次の平日(月曜日から金曜日)の午後11時(日本時間)。通常は水曜日です。
+- **`reference_date`(基準日):** 公表された最新の週の最終日から2週間後の日曜日。通常は、予測を行う週の日曜日です。
+- **`horizon`:** 基準日から見て-1週から3週先まで。-1週は、すでに終わったものの、まだ公表されていない週です。
+
+各回の公表日と締め切りは [auxiliary-data/rounds.csv](auxiliary-data/rounds.csv) にあります。
+
+### ファイル
+
+| フォルダー | 内容 |
+|---|---|
+| `model-output/` | 予測(モデルと回ごとに1ファイル) |
+| `model-metadata/` | 各モデルの説明 |
+| `hub-config/` | [hubverse](https://hubverse.io) 形式の規則 |
+| `target-data/` | 公表された数値のダウンロード方法 |
+| `auxiliary-data/` | 地域、各回の日程、学習に使う海外の過去のインフルエンザ検査データ |
+| `japanhub/` | 私たちのモデルと毎週の実行のコード |
+
+予測ファイルの名前は `model-output/team-model/YYYY-MM-DD-team-model.csv` です。列はFluSightと同じで、`reference_date`、`target`、`horizon`、`target_end_date`、`location`、`output_type`(`quantile`)、`output_type_id`(同じ23個の分位点)、`value` です。
+
+**参加方法:** 予測ファイルと `model-metadata/team-model.yml` をプルリクエストで送ってください。一部の疾患、地域、週だけでもかまいません。送る前に `python -m japanhub validate` でファイルを確認できます。
+
+### 私たちのモデル
+
+`kawrydav-blend` は、報告数がふだんどのように増減するかを、全都道府県と3つの疾患のデータからまとめて学習する決定木のモデルです。最近の増減、全国の動き、季節、医療機関の休診日を考慮します。詳しくは [model-metadata/kawrydav-blend.yml](model-metadata/kawrydav-blend.yml) をご覧ください(英語)。
+
+学習に使っていない過去の週で試しました。次の表は、「今と同じ」とする単純な予測(幅付き)と比べた平均誤差です(重み付き区間スコア、都道府県、公表された最新の週の1から4週間後)。
+
+| | 2024年9月~2025年8月 | 2025年9月~2026年8月 | 2026年9月~12月 |
+|---|---|---|---|
+| インフルエンザ(9月から5月) | -35% | -42% | -15% |
+| COVID-19 | -26% | -37% | -10% |
+| RSウイルス感染症 | -26% | -19% | -8% |
+
+モデルを選ぶ際にも同じ期間を使ったため、実際の予測の成績はこれよりいくらか悪くなると思われます。また、予測の幅はやや狭すぎます。80%の幅に入った数値は66%から82%でした。
+
+### 自分で実行する
+
+```
+pip install -e ".[dev]"
+python -m japanhub download    # 公表された数値を target-data/time-series.csv に保存
+python -m japanhub weekly      # 新しい数値が公表されていれば予測を作成
+python -m japanhub validate    # すべてのファイルを確認
+```
+
+### 出典とライセンス
+
+- **定点当たり報告数:** 出典:国立健康危機管理研究機構 感染症情報提供サイト [感染症発生動向調査週報 速報データ](https://id-info.jihs.go.jp/surveillance/idwr/provisional/)。予測は、このデータを加工して私たちが独自に作成したものです。加工したデータの共有について[利用規約](https://id-info.jihs.go.jp/usage-contract.html)に判断の難しい点があるため、データ自体はここに保存していません。
+- **海外の過去のインフルエンザ検査**(`auxiliary-data/abroad-flu.csv`、陽性率): 米国の地域はCDC(FluView、パブリックドメイン)。欧州各国は、各国の公衆衛生当局、研究機関、医療機関やWHOのデータに基づいてECDCが提供するデータセットです([出典](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data))。検査数が20件未満の週と、データが100週未満の国は除いています。
+- **私たちの予測:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)。**コード:** GPL-3.0-or-later。`hub-config/model-metadata-schema.json` はCDCのFluSightハブ(MITライセンス)のものを基にしています。
+
+連絡先: David Kawrykow, kawrydav@gmail.com

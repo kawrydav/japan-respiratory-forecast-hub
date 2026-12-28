@@ -1,0 +1,21 @@
+team_name: "David Kawrykow"
+team_abbr: "kawrydav"
+model_name: "Blend of quantile and regression boosted trees"
+model_abbr: "blend"
+model_version: "1.0"
+model_contributors: [
+  {
+    "name": "David Kawrykow",
+    "affiliation": "Independent",
+    "email": "kawrydav@gmail.com"
+  }
+]
+website_url: "https://github.com/kawrydav/japan-respiratory-forecast-hub"
+repo_url: "https://github.com/kawrydav/japan-respiratory-forecast-hub"
+license: "CC-BY-4.0"
+designated_model: true
+data_inputs: "Weekly influenza, COVID-19 and RSV reports per sentinel clinic by prefecture (Japan Institute for Health Security), national holidays. For training only: percent of influenza tests positive in US health regions (CDC) and European countries (ECDC)."
+methods: "Weighted average of LightGBM quantile trees (75%) and regression trees (25%), predicting log growth from recent local and national reports, time of year and clinic holidays."
+methods_long: "Both parts predict the change in the log of reports per clinic from the newest published week to the target week, one model per number of weeks ahead, trained every week on all 47 prefectures, Japan and the three viruses together. Inputs: the place's growth in the last two weeks, its level against the last four weeks, against its own average (COVID-19: the past 52 weeks) and against the national level, national growth in the last two weeks, how much the place usually jumps from week to week, the time of year, and the number of weekdays on which most clinics are closed (national holidays, New Year, Obon) in each week from the one before the newest to five weeks ahead. (1) Quantile trees, one LightGBM model per quantile, 0.75; (2) LightGBM regression trees with a small correction per place, with a range from their misses in seasons they were not trained on, 0.25. Training data: influenza and RSV since 2013 without the pandemic seasons, COVID-19 since May 2023. For influenza also the share of positive tests in 10 US health regions and 18 European countries. Spatial correlation enters only through the national inputs and the pooled training."
+ensemble_of_models: true
+ensemble_of_hub_models: false

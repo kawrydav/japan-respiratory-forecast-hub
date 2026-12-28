@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+# downloaded from the Japan Institute for Health Security with: python -m japanhub download
+data/
+target-data/*.csv
+practice/

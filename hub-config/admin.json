@@ -1,0 +1,18 @@
+{
+  "schema_version": "https://raw.githubusercontent.com/hubverse-org/schemas/main/v6.0.0/admin-schema.json",
+  "name": "Japan Respiratory Forecast Hub",
+  "maintainer": "David Kawrykow",
+  "contact": {
+    "name": "David Kawrykow",
+    "email": "kawrydav@gmail.com"
+  },
+  "repository": {
+    "host": "github",
+    "owner": "kawrydav",
+    "name": "japan-respiratory-forecast-hub"
+  },
+  "file_format": [
+    "csv"
+  ],
+  "timezone": "Asia/Tokyo"
+}

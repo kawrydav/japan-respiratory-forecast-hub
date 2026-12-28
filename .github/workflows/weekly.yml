@@ -1,0 +1,56 @@
+name: Weekly forecast
+
+on:
+  schedule:   # UTC. New numbers normally appear on Tuesdays at 10:31 AM in Japan (01:31 UTC), around holidays on other weekdays.
+              # Looks for them every hour until 11 PM in Japan. GitHub often starts scheduled runs late, or skips some.
+    - cron: "41 1 * * 1-5"
+    - cron: "11 2-13 * * 1-5"
+  workflow_dispatch:   # the "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Are there new numbers?
+        id: check
+        run: python -m japanhub check
+
+      - name: Keep files from past years, so they are downloaded only once
+        if: steps.check.outputs.new == 'true'
+        uses: actions/cache@v4
+        with:
+          path: data/jihs/past
+          key: jihs-past-${{ hashFiles('auxiliary-data/rounds.csv') }}
+          restore-keys: jihs-past-
+
+      - name: Make the forecast
+        if: steps.check.outputs.new == 'true'
+        run: |
+          pip install -e ".[dev]"
+          pytest -q
+          python -m japanhub weekly
+
+      - name: Save it
+        if: steps.check.outputs.new == 'true'
+        run: |
+          git add model-output auxiliary-data/rounds.csv
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Forecast made $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') Japan time"
+          git pull --rebase origin main
+          git push origin HEAD:main
