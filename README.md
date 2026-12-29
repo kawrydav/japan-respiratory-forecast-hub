@@ -41,7 +41,7 @@ JIHS normally publishes a week's numbers on the Tuesday nine days after that wee
 | `hub-config/` | The rules in [hubverse](https://hubverse.io) format |
 | `reports/` | How good the forecasts were |
 | `target-data/` | How to download the published numbers |
-| `auxiliary-data/` | Locations, rounds, and past flu tests from abroad used for training |
+| `auxiliary-data/` | Locations, rounds, and past lab tests from abroad used for training |
 | `japanhub/` | The code of our model and of the weekly run |
 
 A forecast file is named `model-output/team-model/YYYY-MM-DD-team-model.csv` and has the same columns as in FluSight: `reference_date`, `target`, `horizon`, `target_end_date`, `location`, `output_type` (`quantile`), `output_type_id` (the same 23 quantiles) and `value`.
@@ -70,6 +70,8 @@ When new numbers come out, a [weekly report](reports/README.md) shows how close 
 
 At the end we make two adjustments, based on how the model missed in past weeks. COVID-19 forecasts are lowered by about 1% for the first week after the newest published one, up to 12% for the fifth, because COVID-19 has fallen by 40 to 46% a year since 2023 and the model expected too much. Flu ranges are made 20% wider. If COVID-19 stops falling, this correction will be wrong, so we will keep checking it.
 
+For RSV in the prefectures, half of the forecast comes from a small neural network that learns from the same data and from lab tests abroad. In tests on the past two years this made the RSV error about 2 to 4% smaller. It did not reliably help for flu, COVID-19 or Japan as a whole, so it is not used there.
+
 We tested it on past weeks it had not learned from. This is its average error (weighted interval score, prefectures, one to four weeks after the newest published week) compared with a simple forecast of "the same as now", also with ranges. The table is from before the two adjustments:
 
 | | Sep 2024 – Aug 2025 | Sep 2025 – Aug 2026 | Sep – Dec 2026 |
@@ -97,6 +99,7 @@ python -m japanhub validate    # check all files
 
 - **Reports per clinic:** Japan Institute for Health Security, [Infectious Diseases Weekly Report, provisional data](https://id-info.jihs.go.jp/surveillance/idwr/provisional/). The forecasts are our own work, made by processing these data. The data are not stored here, because the [terms of use](https://id-info.jihs.go.jp/usage-contract.html) are not fully clear to us on sharing modified copies.
 - **Past flu tests abroad** (`auxiliary-data/abroad-flu.csv`, percent positive): US regions from the CDC (FluView, public domain). European countries: dataset provided by ECDC based on data provided by public health authorities, scientific institutes or health care providers in the relevant reporting countries and/or by WHO ([source](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data)). We left out weeks with under 20 tests and countries with under 100 weeks.
+- **Past COVID-19 and RSV tests abroad** (`auxiliary-data/abroad-covid-rsv.csv`, percent positive): US regions from the CDC (NREVSS, public domain) and, for COVID-19, European countries from the same ECDC source. We left out weeks with under 50 tests, sudden jumps, and countries with under 100 weeks or typically under 300 tests a week.
 - **Our forecasts:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Code:** GPL-3.0-or-later. `hub-config/model-metadata-schema.json` is adapted from the CDC FluSight hub (MIT license).
 
 Contact: David Kawrykow, kawrydav@gmail.com
@@ -142,7 +145,7 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 | `hub-config/` | [hubverse](https://hubverse.io) 形式の規則 |
 | `reports/` | 予測の成績 |
 | `target-data/` | 公表された数値のダウンロード方法 |
-| `auxiliary-data/` | 地域、各回の日程、学習に使う海外の過去のインフルエンザ検査データ |
+| `auxiliary-data/` | 地域、各回の日程、学習に使う海外の過去の検査データ |
 | `japanhub/` | 私たちのモデルと毎週の実行のコード |
 
 予測ファイルの名前は `model-output/team-model/YYYY-MM-DD-team-model.csv` です。列はFluSightと同じで、`reference_date`、`target`、`horizon`、`target_end_date`、`location`、`output_type`(`quantile`)、`output_type_id`(同じ23個の分位点)、`value` です。
@@ -171,6 +174,8 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 
 最後に、過去の予測の外れ方に基づいて2つの調整をします。COVID-19は2023年以降、毎年40~46%減っており、モデルの予測は高すぎる傾向がありました。そのため、COVID-19の予測を、公表された最新の週の1週間後で約1%、5週間後で約12%下げます。また、インフルエンザの予測の幅を20%広げます。COVID-19の減少が止まればこの調整は合わなくなるため、今後も確認を続けます。
 
+都道府県のRSウイルス感染症の予測は、半分を小さなニューラルネットワークで作っています。このネットワークは、同じデータと海外の検査データから学習します。過去2年間のテストでは、RSウイルス感染症の予測誤差が約2~4%小さくなりました。インフルエンザ、COVID-19、全国の予測では安定した改善がなかったため、使っていません。
+
 学習に使っていない過去の週で試しました。次の表は、「今と同じ」とする単純な予測(幅付き)と比べた平均誤差です(重み付き区間スコア、都道府県、公表された最新の週の1から4週間後)。表は2つの調整を加える前の結果です。
 
 | | 2024年9月~2025年8月 | 2025年9月~2026年8月 | 2026年9月~12月 |
@@ -198,6 +203,7 @@ python -m japanhub validate    # すべてのファイルを確認
 
 - **定点当たり報告数:** 出典:国立健康危機管理研究機構 感染症情報提供サイト [感染症発生動向調査週報 速報データ](https://id-info.jihs.go.jp/surveillance/idwr/provisional/)。予測は、このデータを加工して私たちが独自に作成したものです。加工したデータの共有について[利用規約](https://id-info.jihs.go.jp/usage-contract.html)に判断の難しい点があるため、データ自体はここに保存していません。
 - **海外の過去のインフルエンザ検査**(`auxiliary-data/abroad-flu.csv`、陽性率): 米国の地域はCDC(FluView、パブリックドメイン)。欧州各国は、各国の公衆衛生当局、研究機関、医療機関やWHOのデータに基づいてECDCが提供するデータセットです([出典](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data))。検査数が20件未満の週と、データが100週未満の国は除いています。
+- **海外の過去のCOVID-19とRSウイルスの検査**(`auxiliary-data/abroad-covid-rsv.csv`、陽性率): 米国の地域はCDC(NREVSS、パブリックドメイン)、COVID-19の欧州各国は上と同じECDCのデータです。検査数が50件未満の週、急に大きく変わった値、データが100週未満または検査数が通常週300件未満の国は除いています。
 - **私たちの予測:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)。**コード:** GPL-3.0-or-later。`hub-config/model-metadata-schema.json` はCDCのFluSightハブ(MITライセンス)のものを基にしています。
 
 連絡先: David Kawrykow, kawrydav@gmail.com

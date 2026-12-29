@@ -37,6 +37,11 @@ jobs:
           key: jihs-past-${{ hashFiles('auxiliary-data/rounds.csv') }}
           restore-keys: jihs-past-
 
+      - name: Install PyTorch (small version without graphics card support)
+        if: steps.check.outputs.new == 'true'
+        continue-on-error: true   # without it, the forecast is made without the neural network
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
       - name: Make the forecast
         if: steps.check.outputs.new == 'true'
         run: |

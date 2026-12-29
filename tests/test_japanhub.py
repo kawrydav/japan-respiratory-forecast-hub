@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from japanhub import baseline, data, ensemble, hub, model, pulls, rounds, scores
+from japanhub import baseline, data, ensemble, hub, model, network, pulls, rounds, scores
 
 WEEK = dt.date(2026, 12, 20)
 
@@ -93,6 +93,41 @@ def test_model_follows_the_level_and_orders_quantiles(monkeypatch):
     h = {v: model.History(v, x) for v in model.START}
     for q in model.one_step(h, [], np.array([0.1, 0.5, 0.9]), 1).values():
         assert (np.diff(q) >= 0).all() and 0 <= q[1] < 20
+
+
+def three_viruses():
+    rng, weeks = np.random.default_rng(2), pd.date_range("2023-05-13", "2026-12-19", freq="7D")
+    wave = np.exp(1 + np.sin(np.arange(len(weeks)) / 8))[:, None]
+    return {v: model.History(v, pd.DataFrame(wave * rng.uniform(0.9, 1.1, (len(weeks), 3)), weeks, ["JP", "01", "02"])) for v in model.START}
+
+
+def test_network_forecasts_are_ordered_and_repeatable():
+    pytest.importorskip("torch")
+    h, abroad = three_viruses(), [model.History(v, x, total) for v, x, total in network.lab_tests(pd.Timestamp("2026-12-12"))]
+    assert [len(x.reports.columns) for x in abroad] == [11, 23, 11] and all((x.reports.index.day_of_week == 5).all() for x in abroad)
+    make = lambda: network.Network(seeds=1, passes_all=1, passes_own=1).train(h, abroad).forecast(h["rsv"], "01", hub.LEVELS)
+    one, two = make(), make()
+    assert set(one) == set(model.STEPS)
+    for step, q in one.items():
+        assert len(q) == 23 and (np.diff(q) >= 0).all() and 0 <= q[11] < 30 and np.array_equal(q, two[step])
+
+
+class Sevens:
+    def __init__(self, **k): pass
+    def train(self, *a): return self
+    def forecast(self, h, place, levels): return {k: np.full(len(levels), 7.0) for k in model.STEPS}
+
+
+def test_the_network_changes_only_rsv_in_the_prefectures(monkeypatch, capsys):
+    h, levels = three_viruses(), np.array([0.1, 0.5, 0.9])
+    trees = {k: {(v, p): np.full(3, 3.0) for v in h for p in ("JP", "01", "02")} for k in model.STEPS}
+    monkeypatch.setattr(network, "Network", Sevens)
+    for places in model.with_network(trees, h, [], levels).values():
+        assert {key for key, q in places.items() if (q == 5).all()} == {("rsv", "01"), ("rsv", "02")}
+        assert sum((q == 3).all() for q in places.values()) == 7
+    def missing(self, *a): raise network.Unavailable("PyTorch is not installed")
+    monkeypatch.setattr(Sevens, "train", missing)
+    assert model.with_network(trees, h, [], levels) is trees and "without the neural network" in capsys.readouterr().out
 
 
 def test_adjustments_lower_covid_and_widen_flu():

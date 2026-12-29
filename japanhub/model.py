@@ -3,7 +3,8 @@
 Three quarters: LightGBM quantile trees, one model per quantile. One quarter: LightGBM regression trees with a small correction per place, and a range
 from their misses in seasons they did not learn from. One model per number of weeks ahead (1 to 5), for the three viruses together.
 Flu also learns from the share of positive tests in US regions and European countries (abroad-flu.csv), which are never forecast.
-At the end two adjustments measured on past misses: COVID-19 is lowered a little and the flu ranges are widened (adjust).
+Then two adjustments measured on past misses: COVID-19 is lowered a little and the flu ranges are widened (adjust).
+At the end a neural network (network.py) gets half of the RSV forecast for the prefectures.
 """
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -13,6 +14,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from . import network
 from .data import NATION
 from .rounds import ROOT
 
@@ -160,4 +162,22 @@ def forecast(tables, levels, workers=4):
     histories = {v: History(v, tables[v].loc[START[v]:]) for v in START}
     others = abroad(histories["flu"].reports.index[-1])
     with ProcessPoolExecutor(workers) as pool:
-        return dict(zip(STEPS, pool.map(partial(one_step, histories, others, levels), STEPS)))
+        made = dict(zip(STEPS, pool.map(partial(one_step, histories, others, levels), STEPS)))
+    return with_network(made, histories, others, levels)
+
+
+def with_network(made, histories, others, levels):
+    """The network's share is mixed in. If it cannot be used, the trees' forecast stays as it is."""
+    try:
+        more = [History(virus, x, total) for virus, x, total in network.lab_tests(histories["flu"].reports.index[-1])]
+        net = network.Network(steps=len(STEPS)).train(histories, others + more)
+        out = {step: dict(places) for step, places in made.items()}
+        for virus, share in network.SHARE.items():
+            for place in histories[virus].reports.columns.drop(NATION):
+                for step, values in net.forecast(histories[virus], place, levels).items():
+                    out[step][virus, place] = (1 - share) * made[step][virus, place] + share * values
+        print("The neural network has its share of", ", ".join(network.SHARE))
+        return out
+    except Exception as e:
+        print(f"::warning::CHECK: the forecast is made without the neural network: {e}")
+        return made
