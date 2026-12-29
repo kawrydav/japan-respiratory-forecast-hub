@@ -72,6 +72,8 @@ At the end we make two adjustments, based on how the model missed in past weeks.
 
 For RSV in the prefectures, half of the forecast comes from a small neural network that learns from the same data and from lab tests abroad. In tests on the past two years this made the RSV error about 2 to 4% smaller. It did not reliably help for flu, COVID-19 or Japan as a whole, so it is not used there.
 
+Our own model does not use pretrained, general-purpose forecasting models such as Amazon's Chronos, which anyone can run as they are. It is meant to come from our own combination of data and methods, trained on data about these diseases. This is a choice for our model only: other teams are welcome to send forecasts from any kind of model.
+
 We tested it on past weeks it had not learned from. This is its average error (weighted interval score, prefectures, one to four weeks after the newest published week) compared with a simple forecast of "the same as now", also with ranges. The table is from before the two adjustments:
 
 | | Sep 2024 – Aug 2025 | Sep 2025 – Aug 2026 | Sep – Dec 2026 |
@@ -179,6 +181,8 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 最後に、過去の予測の外れ方に基づいて2つの調整をします。COVID-19は2023年以降、毎年40~46%減っており、モデルの予測は高すぎる傾向がありました。そのため、COVID-19の予測を、公表された最新の週の1週間後で約1%、5週間後で約12%下げます。また、インフルエンザの予測の幅を20%広げます。COVID-19の減少が止まればこの調整は合わなくなるため、今後も確認を続けます。
 
 都道府県のRSウイルス感染症の予測は、半分を小さなニューラルネットワークで作っています。このネットワークは、同じデータと海外の検査データから学習します。過去2年間のテストでは、RSウイルス感染症の予測誤差が約2~4%小さくなりました。インフルエンザ、COVID-19、全国の予測では安定した改善がなかったため、使っていません。
+
+私たちのモデルでは、AmazonのChronosのような、誰でもそのまま使える汎用の学習済み予測モデルは使いません。データと手法を自分たちで組み合わせ、これらの疾患に関するデータで学習させたモデルにするためです。これは私たちのモデルだけの方針で、ほかのチームはどのような種類のモデルでも参加できます。
 
 学習に使っていない過去の週で試しました。次の表は、「今と同じ」とする単純な予測(幅付き)と比べた平均誤差です(重み付き区間スコア、都道府県、公表された最新の週の1から4週間後)。表は2つの調整を加える前の結果です。
 
