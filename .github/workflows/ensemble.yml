@@ -26,7 +26,8 @@ jobs:
       - run: python -m japanhub ensemble
       - name: Save it
         run: |
-          git add model-output
+          mkdir -p auxiliary-data/records
+          git add model-output auxiliary-data/records
           if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -4,7 +4,9 @@ import datetime as dt
 import os
 import sys
 
-from . import rounds
+from . import record, rounds
+
+RECORDS = rounds.ROOT / "auxiliary-data" / "records"
 
 
 def main():
@@ -30,7 +32,8 @@ def main():
 
     if a.command == "ensemble":
         from . import ensemble
-        ensemble.run()
+        with record.keep(rounds.ROOT / "model-output", RECORDS, rounds.ROOT / "data", {}):
+            ensemble.run()
         return
     if a.command == "pulls":
         from . import pulls
@@ -63,14 +66,15 @@ def main():
                 f.write(f"new={str(go).lower()}\n")
         return
     if go:
-        from . import data, hub, model
+        from . import data, hub, model, network
         week, day = new
         file = hub.path(rounds.reference(week))
         file.parent.mkdir(parents=True, exist_ok=True)
-        hub.table(model.forecast(data.load(week), hub.LEVELS), week).to_csv(file, index=False, lineterminator="\n")
-        if bad := hub.check_file(file):
-            file.unlink()
-            sys.exit("The forecast failed the hub's checks:\n" + "\n".join(bad[:20]))
+        with record.keep(file.parent, RECORDS / hub.MODEL, rounds.ROOT / "data", {"network_share": network.SHARE}):
+            hub.table(model.forecast(data.load(week), hub.LEVELS), week).to_csv(file, index=False, lineterminator="\n")
+            if bad := hub.check_file(file):
+                file.unlink()
+                sys.exit("The forecast failed the hub's checks:\n" + "\n".join(bad[:20]))
         rounds.record(week, day)
         print(f"Saved {file.relative_to(rounds.ROOT)}")
 

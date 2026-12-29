@@ -84,6 +84,10 @@ We chose the model with the help of these same periods, so real forecasts will p
 
 **Changes:** the first forecast (reference date 2027-01-03) was made on December 28, 2026 and replaced the same day, before its deadline and before any new numbers were published, to include the two adjustments. The earlier version is in the git history.
 
+**How each of our forecasts was made** is kept in `auxiliary-data/records/`, one file per forecast (`japanhub/record.py`, since December 29, 2026): the version of the code,
+all settings, the software versions, fingerprints (SHA-256) of the forecast and of the downloaded inputs, and what the job printed, such as whether
+the neural network was used. The inputs themselves are not copied there.
+
 ### Run it yourself
 
 ```
@@ -187,6 +191,8 @@ JIHSは通常、週が終わった9日後の火曜日、午前10時30分ごろ�
 モデルを選ぶ際にも同じ期間を使ったため、実際の予測の成績はこれよりいくらか悪くなると思われます。また、予測の幅はやや狭すぎます。調整前の80%の幅に入った数値は66%から82%でした。
 
 **変更の記録:** 最初の予測(基準日2027-01-03)は2026年12月28日に作成し、2つの調整を加えるため、同じ日に差し替えました。締め切り前で、新しい数値もまだ公表されていませんでした。以前の版はgitの履歴にあります。
+
+私たちの各予測がどのように作られたかは `auxiliary-data/records/` に記録しています（コードの版、設定、ソフトウェアの版、入力データのハッシュ値、実行時の出力）。入力データそのものは含みません。
 
 ### 自分で実行する
 

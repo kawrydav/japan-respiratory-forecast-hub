@@ -1,0 +1,37 @@
+{
+ "forecast": "2027-01-03-kawrydav-blend.csv",
+ "forecast_fingerprint": "6105793c828611dab21632d9d9d5f3fa144c906a1a5963705b891dd0d497f7f2",
+ "made": "2026-12-29 04:01 UTC (saved to the repo)",
+ "filled_in_afterwards": "2026-12-29, from the git history; forecasts made later have full records. ",
+ "parts": [
+  {
+   "part": "flu, COVID-19, and RSV for all of Japan",
+   "commit": "b85622be0f237c6ca3257ff3b4c589d055bbdc30",
+   "made_on": "own computer"
+  },
+  {
+   "part": "RSV in the prefectures (with the neural network)",
+   "commit": "d4afce0ed27fd7113bc4d4e307dfafdc1a8ea62f",
+   "made_on": "own computer"
+  }
+ ],
+ "software": {
+  "python": "3.12.10",
+  "system": "Windows AMD64",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "pyarrow": "27.0.0",
+  "scipy": "1.18.1",
+  "lightgbm": "4.7.0",
+  "torch": "2.16.0+cpu"
+ },
+ "inputs": {
+  "jihs/this-year.csv": "893acfaae53768d9b73a8f13cbab468b725e946c0cfe412ff9ff7e6b5d418538",
+  "jihs/past/ (269 files)": "b6ba81a6f7ab1ceb5514e4eae92ef4e5d6935024e76d6ba9fda3dfb45823ab2a"
+ },
+ "settings": {
+  "network_share": {
+   "rsv": 0.5
+  }
+ }
+}
