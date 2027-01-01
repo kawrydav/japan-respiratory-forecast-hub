@@ -7,7 +7,7 @@ name = "japanhub"
 version = "0.1.0"
 description = "Weekly flu, COVID-19 and RSV forecasts for Japan"
 requires-python = ">=3.11"
-license = "GPL-3.0-or-later"
+license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["numpy>=1.26", "pandas>=2.1", "lightgbm>=4.3", "tzdata", "jpholiday>=1.0", "jsonschema>=4.20", "pyyaml>=6"]
 

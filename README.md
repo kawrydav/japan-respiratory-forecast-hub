@@ -106,7 +106,7 @@ python -m japanhub validate    # check all files
 - **Reports per clinic:** Japan Institute for Health Security, [Infectious Diseases Weekly Report, provisional data](https://id-info.jihs.go.jp/surveillance/idwr/provisional/). The forecasts are our own work, made by processing these data. The data are not stored here, because the [terms of use](https://id-info.jihs.go.jp/usage-contract.html) are not fully clear to us on sharing modified copies.
 - **Past flu tests abroad** (`auxiliary-data/abroad-flu.csv`, percent positive): US regions from the CDC (FluView, public domain). European countries: dataset provided by ECDC based on data provided by public health authorities, scientific institutes or health care providers in the relevant reporting countries and/or by WHO ([source](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data)). We left out weeks with under 20 tests and countries with under 100 weeks.
 - **Past COVID-19 and RSV tests abroad** (`auxiliary-data/abroad-covid-rsv.csv`, percent positive): US regions from the CDC (NREVSS, public domain) and, for COVID-19, European countries from the same ECDC source. We left out weeks with under 50 tests, sudden jumps, and countries with under 100 weeks or typically under 300 tests a week.
-- **Our forecasts:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Code:** GPL-3.0-or-later. `hub-config/model-metadata-schema.json` is adapted from the CDC FluSight hub (MIT license).
+- **Our forecasts:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Code:** [MIT License](LICENSE). `hub-config/model-metadata-schema.json` is adapted from the CDC FluSight hub (MIT license).
 
 Contact: David Kawrykow, kawrydav@gmail.com
 
@@ -214,6 +214,6 @@ python -m japanhub validate    # すべてのファイルを確認
 - **定点当たり報告数:** 出典:国立健康危機管理研究機構 感染症情報提供サイト [感染症発生動向調査週報 速報データ](https://id-info.jihs.go.jp/surveillance/idwr/provisional/)。予測は、このデータを加工して私たちが独自に作成したものです。加工したデータの共有について[利用規約](https://id-info.jihs.go.jp/usage-contract.html)に判断の難しい点があるため、データ自体はここに保存していません。
 - **海外の過去のインフルエンザ検査**(`auxiliary-data/abroad-flu.csv`、陽性率): 米国の地域はCDC(FluView、パブリックドメイン)。欧州各国は、各国の公衆衛生当局、研究機関、医療機関やWHOのデータに基づいてECDCが提供するデータセットです([出典](https://github.com/EU-ECDC/Respiratory_viruses_weekly_data))。検査数が20件未満の週と、データが100週未満の国は除いています。
 - **海外の過去のCOVID-19とRSウイルスの検査**(`auxiliary-data/abroad-covid-rsv.csv`、陽性率): 米国の地域はCDC(NREVSS、パブリックドメイン)、COVID-19の欧州各国は上と同じECDCのデータです。検査数が50件未満の週、急に大きく変わった値、データが100週未満または検査数が通常週300件未満の国は除いています。
-- **私たちの予測:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)。**コード:** GPL-3.0-or-later。`hub-config/model-metadata-schema.json` はCDCのFluSightハブ(MITライセンス)のものを基にしています。
+- **私たちの予測:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)。**コード:** [MITライセンス](LICENSE)。`hub-config/model-metadata-schema.json` はCDCのFluSightハブ(MITライセンス)のものを基にしています。
 
 連絡先: David Kawrykow, kawrydav@gmail.com
